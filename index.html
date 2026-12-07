@@ -2827,28 +2827,40 @@ function logout() {
       renderPagination('piPagination', filteredPIs.length, piPage, function (pg) {piPage = pg; renderPIsPage();});
     }
 
-    function applyPayFilters() {
-      var q = (document.getElementById('paySearch').value || '').toLowerCase();
-      var client = document.getElementById('payFilterClient') ? document.getElementById('payFilterClient').value : '';
-      var pi = document.getElementById('payFilterPI') ? document.getElementById('payFilterPI').value : '';
-      var from = document.getElementById('payFilterFrom') ? document.getElementById('payFilterFrom').value : '';
-      var to = document.getElementById('payFilterTo') ? document.getElementById('payFilterTo').value : '';
-      filteredPays = (DATA.payments || []).filter(function (p) {
-        var piObj = (DATA.pis || []).find(function (x) { return String(x.Id) === String(p.PI) || String(x.PI) === String(p.PI); });
-        var actualPI = piObj ? (piObj.PI || '') : '';
-        if (q && (p.PayId + ' ' + p.PI + ' ' + actualPI + ' ' + p.ClientName + ' ' + (p.Notes || '')).toLowerCase().indexOf(q) === -1) return false;
-        if (client && p.ClientName !== client) return false;
-        if (pi && String(p.PI) !== String(pi)) return false;
-        if (from || to) {
-          var d = String(p.PaymentDate || '');
-          var iso = d.substring(0, 10);
-          if (from && iso < from) return false;
-          if (to && iso > to) return false;
-        }
-        return true;
-      });
-      payPage = 1; renderPaysPage();
+function applyPayFilters() {
+  var q = (document.getElementById('paySearch').value || '').toLowerCase();
+  var client = document.getElementById('payFilterClient') ? document.getElementById('payFilterClient').value : '';
+  var pi = document.getElementById('payFilterPI') ? document.getElementById('payFilterPI').value : '';
+  var from = document.getElementById('payFilterFrom') ? document.getElementById('payFilterFrom').value : '';
+  var to = document.getElementById('payFilterTo') ? document.getElementById('payFilterTo').value : '';
+
+  function toISO(dateStr) {
+    if (!dateStr) return '';
+    var s = String(dateStr).trim();
+    // Already yyyy-mm-dd
+    if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.substring(0, 10);
+    // dd-mm-yyyy or dd/mm/yyyy
+    var m = s.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})/);
+    if (m) return m[3] + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0');
+    return s.substring(0, 10);
+  }
+
+  filteredPays = (DATA.payments || []).filter(function (p) {
+    var piObj = (DATA.pis || []).find(function (x) { return String(x.Id) === String(p.PI) || String(x.PI) === String(p.PI); });
+    var actualPI = piObj ? (piObj.PI || '') : '';
+    if (q && (p.PayId + ' ' + p.PI + ' ' + actualPI + ' ' + p.ClientName + ' ' + (p.Notes || '')).toLowerCase().indexOf(q) === -1) return false;
+    if (client && p.ClientName !== client) return false;
+    if (pi && String(p.PI) !== String(pi)) return false;
+    if (from || to) {
+      var iso = toISO(p.PaymentDate);
+      if (from && iso < from) return false;
+      if (to && iso > to) return false;
     }
+    return true;
+  });
+  payPage = 1;
+  renderPaysPage();
+}
     function clearPayFilters() {
       var s = document.getElementById('paySearch'); if (s) s.value = '';
       ['payFilterFrom', 'payFilterTo'].forEach(function (id) { var el = document.getElementById(id); if (el) el.value = ''; });
