@@ -1974,7 +1974,7 @@
                     <th>Lead Id</th>
                     <th>Client</th>
                     <th>Sales 1</th>
-                    <th>Sales 2</th>
+                    <th>Mentor</th>
                     <th>PI Amount</th>
                     <th>Received</th>
                     <th>Remaining</th>
@@ -2187,7 +2187,7 @@
                     <th>PI Number</th>
                     <th>Client</th>
                     <th>Sales 1</th>
-                    <th>Sales 2</th>
+                    <th>Mentor</th>
                     <th>PI Amount</th>
                     <th>Received</th>
                     <th>Remaining</th>
@@ -3023,8 +3023,8 @@ function applyPayFilters() {
         '<div class="detail-item"><label>PI Number</label><div class="val">' + esc(p.PI) + '</div></div>' +
         '<div class="detail-item"><label>Client</label><div class="val">' + esc(p.ClientName) + '</div></div>' +
         '<div class="detail-item"><label>Sales Person 1</label><div class="val">' + esc(p.SalesPerson1 || p.SalesPerson || '—') + '</div></div>' +
-        '<div class="detail-item"><label>Sales Person 2</label><div class="val">' + esc(p.SalesPerson2 || '—') + '</div></div>' +
-        '<div class="detail-item"><label>Other Person</label><div class="val">' + esc(p.OtherPerson || '—') + '</div></div>' +
+        '<div class="detail-item"><label>Mentor</label><div class="val">' + esc(p.SalesPerson2 || '—') + '</div></div>' +
+        '<div class="detail-item"><label>Technician</label><div class="val">' + esc(p.OtherPerson || '—') + '</div></div>' +
         '<div class="detail-item"><label>PI Amount</label><div class="val">' + fmtINR(p.PIAmount) + '</div></div>' +
         '<div class="detail-item"><label>Remaining</label><div class="val">' + fmtINR(p.Remaining) + '</div></div>' +
         '<div class="detail-item"><label>Status</label><div class="val">' + statusBadge(p.Status) + '</div></div>' +
@@ -3059,8 +3059,8 @@ function applyPayFilters() {
         '<div class="form-group"><label>Lead Id</label><input type="text" id="f_pi_lead" placeholder="Lead Id" /></div>' +
         '<div class="form-group full"><label>Client Name *</label><input type="text" id="f_pi_client" required list="clientList" /></div>' +
         '<div class="form-group"><label>Sales Person 1</label><input type="text" id="f_pi_sales1" list="salesList" /></div>' +
-        '<div class="form-group"><label>Sales Person 2</label><input type="text" id="f_pi_sales2" list="salesList" /></div>' +
-        '<div class="form-group"><label>Other Person</label><input type="text" id="f_pi_other" /></div>' +
+        '<div class="form-group"><label>Mentor</label><input type="text" id="f_pi_sales2" list="salesList" /></div>' +
+        '<div class="form-group"><label>Technician</label><input type="text" id="f_pi_other" /></div>' +
         '<div class="form-group"><label>PI Amount (₹) *</label><input type="number" id="f_pi_amt" min="0" step="1" required /></div>' +
         '<div class="form-group"><label>Invoice Number</label><input type="text" id="f_pi_inv" /></div>' +
         '<div class="form-group"><label>Invoice Date</label><input type="date" id="f_pi_invdate" /></div>' +
@@ -3126,8 +3126,8 @@ function applyPayFilters() {
         '<div class="form-group"><label>Order Number</label><input type="text" id="f_edit_order" value="' + esc(p.OrderNumber || '') + '" ' + dis(orderLocked) + ' placeholder="' + (orderLocked ? 'Only Owner can edit once set' : '') + '" /></div>' +
         '<div class="form-group"><label>Lead Id</label><input type="text" id="f_edit_lead" value="' + esc(p.LeadId || '') + '" ' + dis(leadLocked || isPurchase) + ' placeholder="' + (leadLocked ? 'Only Owner can edit once set' : '') + '" /></div>' +
         '<div class="form-group"><label>Sales Person 1</label><input type="text" id="f_edit_sales1" value="' + esc(p.SalesPerson1 || p.SalesPerson || '') + '" list="salesList" ' + dis(isPurchase) + ' /></div>' +
-        '<div class="form-group"><label>Sales Person 2</label><input type="text" id="f_edit_sales2" value="' + esc(p.SalesPerson2 || '') + '" list="salesList" ' + dis(isPurchase) + ' /></div>' +
-        '<div class="form-group"><label>Other Person</label><input type="text" id="f_edit_other" value="' + esc(p.OtherPerson || '') + '" ' + dis(isPurchase) + ' /></div>' +
+        '<div class="form-group"><label>Mentor</label><input type="text" id="f_edit_sales2" value="' + esc(p.SalesPerson2 || '') + '" list="salesList" ' + dis(isPurchase) + ' /></div>' +
+        '<div class="form-group"><label>Technician</label><input type="text" id="f_edit_other" value="' + esc(p.OtherPerson || '') + '" ' + dis(isPurchase) + ' /></div>' +
         '<div class="form-group"><label>PI Amount (₹)</label><input type="number" id="f_edit_amt" value="' + p.PIAmount + '" min="0" ' + dis(isPurchase) + ' /></div>' +
         '<div class="form-group"><label>Invoice Number</label><input type="text" id="f_edit_inv" value="' + esc(p.InvoiceNumber || '') + '" ' + dis(isPurchase) + ' /></div>' +
         '<div class="form-group"><label>Invoice Date</label><input type="date" id="f_edit_invdate" value="' + (p.InvoiceDate || '') + '" ' + dis(isPurchase) + ' /></div>' +
@@ -3781,7 +3781,7 @@ function applyPayFilters() {
       { label: 'Lead Id', key: 'LeadId' },
       { label: 'Client', key: 'ClientName' },
       { label: 'Sales 1', key: 'SalesPerson1' },
-      { label: 'Sales 2', key: 'SalesPerson2' },
+      { label: 'Mentor', key: 'SalesPerson2' },
       { label: 'PI Amount', value: function (p) { return p.PIAmount; } },
       { label: 'Received', value: function (p) { return p.TotalReceived; } },
       { label: 'Remaining', value: function (p) { return p.Remaining; } },
@@ -3895,11 +3895,11 @@ function applyPayFilters() {
         + '<div><div class="label">Client</div><div class="val">' + esc(p.ClientName) + '</div></div>'
         + '<div><div class="label">Invoice No.</div><div class="val">' + esc(p.InvoiceNumber || '\u2014') + '</div></div>'
         + '<div><div class="label">Sales Person 1</div><div class="val">' + esc(p.SalesPerson1 || p.SalesPerson || '\u2014') + '</div></div>'
-        + '<div><div class="label">Sales Person 2</div><div class="val">' + esc(p.SalesPerson2 || '\u2014') + '</div></div>'
+        + '<div><div class="label">Mentor</div><div class="val">' + esc(p.SalesPerson2 || '\u2014') + '</div></div>'
         + '<div><div class="label">PI Amount</div><div class="val">' + fmtINR(p.PIAmount) + '</div></div>'
         + '<div><div class="label">Received</div><div class="val">' + fmtINR(p.TotalReceived) + '</div></div>'
         + '<div><div class="label">Remaining</div><div class="val">' + fmtINR(p.Remaining) + '</div></div>'
-        + '<div><div class="label">Other Person</div><div class="val">' + esc(p.OtherPerson || '\u2014') + '</div></div></div>'
+        + '<div><div class="label">Technician</div><div class="val">' + esc(p.OtherPerson || '\u2014') + '</div></div></div>'
         + (p.Notes ? '<div style="margin:12px 0"><div class="label">Notes</div><div class="val">' + esc(p.Notes) + '</div></div>' : '')
         + '<h2>Payment History</h2><table><thead><tr><th>#</th><th>Pay ID</th><th>Amount</th><th>Payment Date</th><th>Notes</th></tr></thead><tbody>' + payRows + '</tbody></table>'
         + '<div class="footer">KBN Designs — Confidential</div>'
@@ -4027,3 +4027,4 @@ if (t && u) {
 </body>
 
 </html>
+
