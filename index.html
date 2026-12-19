@@ -1931,6 +1931,22 @@
                   <div class="ss-dropdown" id="piFilterSalesDrop"></div>
                 </div>
               </div>
+              <div><label>Mentor</label>
+                <div class="ss-wrap" style="min-width:140px;max-width:180px"><input type="text" class="ss-input"
+                    id="piFilterMentorInput" placeholder="All" autocomplete="off"
+                    style="padding:8px 12px;font-size:13px;width:100%" /><input type="hidden" id="piFilterMentor"
+                    value="" />
+                  <div class="ss-dropdown" id="piFilterMentorDrop"></div>
+                </div>
+              </div>
+              <div><label>Technician</label>
+                <div class="ss-wrap" style="min-width:140px;max-width:180px"><input type="text" class="ss-input"
+                    id="piFilterTechInput" placeholder="All" autocomplete="off"
+                    style="padding:8px 12px;font-size:13px;width:100%" /><input type="hidden" id="piFilterTech"
+                    value="" />
+                  <div class="ss-dropdown" id="piFilterTechDrop"></div>
+                </div>
+              </div>
               <div><label>Client</label>
                 <div class="ss-wrap" style="min-width:140px;max-width:180px"><input type="text" class="ss-input"
                     id="piFilterClientInput" placeholder="All" autocomplete="off"
@@ -1975,6 +1991,7 @@
                     <th>Client</th>
                     <th>Sales 1</th>
                     <th>Mentor</th>
+                    <th>Technician</th>
                     <th>PI Amount</th>
                     <th>Received</th>
                     <th>Remaining</th>
@@ -2146,6 +2163,22 @@
                     style="padding:8px 12px;font-size:13px;width:100%" /><input type="hidden" id="anFilterSales"
                     value="" />
                   <div class="ss-dropdown" id="anFilterSalesDrop"></div>
+                </div>
+              </div>
+              <div><label>Mentor</label>
+                <div class="ss-wrap" style="min-width:140px;max-width:180px"><input type="text" class="ss-input"
+                    id="anFilterMentorInput" placeholder="All" autocomplete="off"
+                    style="padding:8px 12px;font-size:13px;width:100%" /><input type="hidden" id="anFilterMentor"
+                    value="" />
+                  <div class="ss-dropdown" id="anFilterMentorDrop"></div>
+                </div>
+              </div>
+              <div><label>Technician</label>
+                <div class="ss-wrap" style="min-width:140px;max-width:180px"><input type="text" class="ss-input"
+                    id="anFilterTechInput" placeholder="All" autocomplete="off"
+                    style="padding:8px 12px;font-size:13px;width:100%" /><input type="hidden" id="anFilterTech"
+                    value="" />
+                  <div class="ss-dropdown" id="anFilterTechDrop"></div>
                 </div>
               </div>
               <div><label>Status</label>
@@ -2676,6 +2709,21 @@ function logout() {
       var clients = (o.clients || []).map(function (x) {return {value: x, label: x};});
       var statuses = [{value: 'Paid', label: 'Paid'}, {value: 'Partial', label: 'Partial'}, {value: 'Unpaid', label: 'Unpaid'}];
       bindFilterSS('piFilterSalesInput', 'piFilterSalesDrop', 'piFilterSales', sales, applyPIFilters);
+      var mentors = [];
+      var techs = [];
+      var mSeen = {}, tSeen = {};
+      (DATA.pis || []).forEach(function (p) {
+        var mVal = String(p.SalesPerson2 || '').trim();
+        var tVal = String(p.OtherPerson || '').trim();
+        if (mVal && !mSeen[mVal]) { mSeen[mVal] = 1; mentors.push(mVal); }
+        if (tVal && !tSeen[tVal]) { tSeen[tVal] = 1; techs.push(tVal); }
+      });
+      mentors.sort(function (a, b) { return a.localeCompare(b); });
+      techs.sort(function (a, b) { return a.localeCompare(b); });
+      var mentorOpts = mentors.map(function (x) { return { value: x, label: x }; });
+      var techOpts = techs.map(function (x) { return { value: x, label: x }; });
+      bindFilterSS('piFilterMentorInput', 'piFilterMentorDrop', 'piFilterMentor', mentorOpts, applyPIFilters);
+      bindFilterSS('piFilterTechInput', 'piFilterTechDrop', 'piFilterTech', techOpts, applyPIFilters);
       bindFilterSS('piFilterClientInput', 'piFilterClientDrop', 'piFilterClient', clients, applyPIFilters);
       bindFilterSS('piFilterStatusInput', 'piFilterStatusDrop', 'piFilterStatus', statuses, applyPIFilters);
       bindFilterSS('payFilterClientInput', 'payFilterClientDrop', 'payFilterClient', clients, applyPayFilters);
@@ -2684,6 +2732,8 @@ function logout() {
       bindFilterSS('staffFilterClientInput', 'staffFilterClientDrop', 'staffFilterClient', clients, applyStaffFilters);
       bindFilterSS('anFilterClientInput', 'anFilterClientDrop', 'anFilterClient', clients, renderAnalytics);
       bindFilterSS('anFilterSalesInput', 'anFilterSalesDrop', 'anFilterSales', sales, renderAnalytics);
+      bindFilterSS('anFilterMentorInput', 'anFilterMentorDrop', 'anFilterMentor', mentorOpts, renderAnalytics);
+      bindFilterSS('anFilterTechInput', 'anFilterTechDrop', 'anFilterTech', techOpts, renderAnalytics);
       bindFilterSS('anFilterStatusInput', 'anFilterStatusDrop', 'anFilterStatus', statuses, renderAnalytics);
     }
     function bindFilterSS(inputId, dropId, hiddenId, options, onChange) {
@@ -2765,8 +2815,16 @@ function logout() {
       var sales = document.getElementById('piFilterSales').value, client = document.getElementById('piFilterClient').value;
       var status = document.getElementById('piFilterStatus').value;
       filteredPIs = (DATA.pis || []).filter(function (p) {
-        if (q && (p.Id + ' ' + p.PI + ' ' + p.ClientName + ' ' + (p.SalesPerson1 || '') + ' ' + (p.SalesPerson2 || '') + ' ' + (p.SalesPerson || '') + ' ' + (p.Notes || '') + ' ' + (p.OrderNumber || '') + ' ' + (p.LeadId || '')).toLowerCase().indexOf(q) === -1) return false;
+        if (q && (p.Id + ' ' + p.PI + ' ' + p.ClientName + ' ' + (p.SalesPerson1 || '') + ' ' + (p.SalesPerson2 || '') + ' ' + (p.OtherPerson || '') + ' ' + (p.SalesPerson || '') + ' ' + (p.Notes || '') + ' ' + (p.OrderNumber || '') + ' ' + (p.LeadId || '')).toLowerCase().indexOf(q) === -1) return false;
         if (sales && p.SalesPerson1 !== sales && p.SalesPerson2 !== sales && p.SalesPerson !== sales) return false;
+        var mentor = document.getElementById('anFilterMentor') ? document.getElementById('anFilterMentor').value : '';
+        var tech = document.getElementById('anFilterTech') ? document.getElementById('anFilterTech').value : '';
+        if (mentor && p.SalesPerson2 !== mentor) return false;
+        if (tech && p.OtherPerson !== tech) return false;
+        var mentor = document.getElementById('piFilterMentor') ? document.getElementById('piFilterMentor').value : '';
+        var tech = document.getElementById('piFilterTech') ? document.getElementById('piFilterTech').value : '';
+        if (mentor && p.SalesPerson2 !== mentor) return false;
+        if (tech && p.OtherPerson !== tech) return false;
         if (client && p.ClientName !== client) return false;
         if (status && p.Status !== status) return false;
         if (from || to) {
@@ -2790,8 +2848,8 @@ function logout() {
     }
     function clearPIFilters() {
       ['piSearch', 'piFilterFrom', 'piFilterTo'].forEach(function (id) {var el = document.getElementById(id); if (el) el.value = '';});
-      ['piFilterSales', 'piFilterClient', 'piFilterStatus'].forEach(function (id) {var el = document.getElementById(id); if (el) el.value = '';});
-      ['piFilterSalesInput', 'piFilterClientInput', 'piFilterStatusInput'].forEach(function (id) {var el = document.getElementById(id); if (el) {el.value = ''; el.placeholder = 'All';} });
+      ['piFilterSales', 'piFilterMentor', 'piFilterTech', 'piFilterClient', 'piFilterStatus'].forEach(function (id) {var el = document.getElementById(id); if (el) el.value = '';});
+      ['piFilterSalesInput', 'piFilterMentorInput', 'piFilterTechInput', 'piFilterClientInput', 'piFilterStatusInput'].forEach(function (id) {var el = document.getElementById(id); if (el) {el.value = ''; el.placeholder = 'All';} });
       applyPIFilters();
     }
     function renderPIsPage() {
@@ -2880,7 +2938,7 @@ function applyPayFilters() {
       );
 
       if (!pageRows.length) {
-        tb.innerHTML = '<tr><td colspan="9"><div class="empty"><p>No payments found</p></div></td></tr>';
+        tb.innerHTML = '<tr><td colspan="10"><div class="empty"><p>No payments found</p></div></td></tr>';
       } else {
         tb.innerHTML = pageRows.map(function (p) {
           var att = p.Attachment
@@ -3511,8 +3569,8 @@ function applyPayFilters() {
     // ========== ANALYTICS ==========
     function clearAnalyticsFilters() {
       ['anFilterFrom', 'anFilterTo'].forEach(function (id) {var el = document.getElementById(id); if (el) el.value = '';});
-      ['anFilterClient', 'anFilterSales', 'anFilterStatus'].forEach(function (id) {var el = document.getElementById(id); if (el) el.value = '';});
-      ['anFilterClientInput', 'anFilterSalesInput', 'anFilterStatusInput'].forEach(function (id) {var el = document.getElementById(id); if (el) {el.value = ''; el.placeholder = 'All';} });
+      ['anFilterClient', 'anFilterSales', 'anFilterMentor', 'anFilterTech', 'anFilterStatus'].forEach(function (id) {var el = document.getElementById(id); if (el) el.value = '';});
+      ['anFilterClientInput', 'anFilterSalesInput', 'anFilterMentorInput', 'anFilterTechInput', 'anFilterStatusInput'].forEach(function (id) {var el = document.getElementById(id); if (el) {el.value = ''; el.placeholder = 'All';} });
       renderAnalytics();
     }
     function fillAnalyticsFilterDropdowns() {
@@ -3651,6 +3709,7 @@ function applyPayFilters() {
           '<td>' + esc(p.ClientName) + '</td>' +
           '<td>' + esc(p.SalesPerson1 || p.SalesPerson || '') + '</td>' +
           '<td>' + esc(p.SalesPerson2 || '') + '</td>' +
+          '<td>' + esc(p.OtherPerson || '') + '</td>' +
           '<td class="amt">' + fmtINR(p.PIAmount) + '</td>' +
           '<td class="amt pos">' + fmtINR(p.TotalReceived) + '</td>' +
           '<td class="amt ' + (p.Remaining > 0 ? 'neg' : '') + '">' + fmtINR(p.Remaining) + '</td>' +
