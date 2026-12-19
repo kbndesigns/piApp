@@ -1939,7 +1939,7 @@
                   <div class="ss-dropdown" id="piFilterMentorDrop"></div>
                 </div>
               </div>
-              <div><label>Technician</label>
+              <div><label>Technical</label>
                 <div class="ss-wrap" style="min-width:140px;max-width:180px"><input type="text" class="ss-input"
                     id="piFilterTechInput" placeholder="All" autocomplete="off"
                     style="padding:8px 12px;font-size:13px;width:100%" /><input type="hidden" id="piFilterTech"
@@ -1991,7 +1991,6 @@
                     <th>Client</th>
                     <th>Sales 1</th>
                     <th>Mentor</th>
-                    <th>Technician</th>
                     <th>PI Amount</th>
                     <th>Received</th>
                     <th>Remaining</th>
@@ -2173,7 +2172,7 @@
                   <div class="ss-dropdown" id="anFilterMentorDrop"></div>
                 </div>
               </div>
-              <div><label>Technician</label>
+              <div><label>Technical</label>
                 <div class="ss-wrap" style="min-width:140px;max-width:180px"><input type="text" class="ss-input"
                     id="anFilterTechInput" placeholder="All" autocomplete="off"
                     style="padding:8px 12px;font-size:13px;width:100%" /><input type="hidden" id="anFilterTech"
@@ -2709,21 +2708,17 @@ function logout() {
       var clients = (o.clients || []).map(function (x) {return {value: x, label: x};});
       var statuses = [{value: 'Paid', label: 'Paid'}, {value: 'Partial', label: 'Partial'}, {value: 'Unpaid', label: 'Unpaid'}];
       bindFilterSS('piFilterSalesInput', 'piFilterSalesDrop', 'piFilterSales', sales, applyPIFilters);
-      var mentors = [];
-      var techs = [];
-      var mSeen = {}, tSeen = {};
+      var mentorsSet = {}, techSet = {};
       (DATA.pis || []).forEach(function (p) {
-        var mVal = String(p.SalesPerson2 || '').trim();
-        var tVal = String(p.OtherPerson || '').trim();
-        if (mVal && !mSeen[mVal]) { mSeen[mVal] = 1; mentors.push(mVal); }
-        if (tVal && !tSeen[tVal]) { tSeen[tVal] = 1; techs.push(tVal); }
+        var m = (p.SalesPerson2 || '').trim();
+        var t = (p.OtherPerson || '').trim();
+        if (m) mentorsSet[m] = true;
+        if (t) techSet[t] = true;
       });
-      mentors.sort(function (a, b) { return a.localeCompare(b); });
-      techs.sort(function (a, b) { return a.localeCompare(b); });
-      var mentorOpts = mentors.map(function (x) { return { value: x, label: x }; });
-      var techOpts = techs.map(function (x) { return { value: x, label: x }; });
-      bindFilterSS('piFilterMentorInput', 'piFilterMentorDrop', 'piFilterMentor', mentorOpts, applyPIFilters);
-      bindFilterSS('piFilterTechInput', 'piFilterTechDrop', 'piFilterTech', techOpts, applyPIFilters);
+      var mentors = Object.keys(mentorsSet).sort().map(function (x) { return { value: x, label: x }; });
+      var techs = Object.keys(techSet).sort().map(function (x) { return { value: x, label: x }; });
+      bindFilterSS('piFilterMentorInput', 'piFilterMentorDrop', 'piFilterMentor', mentors, applyPIFilters);
+      bindFilterSS('piFilterTechInput', 'piFilterTechDrop', 'piFilterTech', techs, applyPIFilters);
       bindFilterSS('piFilterClientInput', 'piFilterClientDrop', 'piFilterClient', clients, applyPIFilters);
       bindFilterSS('piFilterStatusInput', 'piFilterStatusDrop', 'piFilterStatus', statuses, applyPIFilters);
       bindFilterSS('payFilterClientInput', 'payFilterClientDrop', 'payFilterClient', clients, applyPayFilters);
@@ -2732,8 +2727,17 @@ function logout() {
       bindFilterSS('staffFilterClientInput', 'staffFilterClientDrop', 'staffFilterClient', clients, applyStaffFilters);
       bindFilterSS('anFilterClientInput', 'anFilterClientDrop', 'anFilterClient', clients, renderAnalytics);
       bindFilterSS('anFilterSalesInput', 'anFilterSalesDrop', 'anFilterSales', sales, renderAnalytics);
-      bindFilterSS('anFilterMentorInput', 'anFilterMentorDrop', 'anFilterMentor', mentorOpts, renderAnalytics);
-      bindFilterSS('anFilterTechInput', 'anFilterTechDrop', 'anFilterTech', techOpts, renderAnalytics);
+      var anMentorsSet = {}, anTechSet = {};
+      (DATA.pis || []).forEach(function (p) {
+        var m = (p.SalesPerson2 || '').trim();
+        var t = (p.OtherPerson || '').trim();
+        if (m) anMentorsSet[m] = true;
+        if (t) anTechSet[t] = true;
+      });
+      var anMentors = Object.keys(anMentorsSet).sort().map(function (x) { return { value: x, label: x }; });
+      var anTechs = Object.keys(anTechSet).sort().map(function (x) { return { value: x, label: x }; });
+      bindFilterSS('anFilterMentorInput', 'anFilterMentorDrop', 'anFilterMentor', anMentors, renderAnalytics);
+      bindFilterSS('anFilterTechInput', 'anFilterTechDrop', 'anFilterTech', anTechs, renderAnalytics);
       bindFilterSS('anFilterStatusInput', 'anFilterStatusDrop', 'anFilterStatus', statuses, renderAnalytics);
     }
     function bindFilterSS(inputId, dropId, hiddenId, options, onChange) {
@@ -2817,14 +2821,10 @@ function logout() {
       filteredPIs = (DATA.pis || []).filter(function (p) {
         if (q && (p.Id + ' ' + p.PI + ' ' + p.ClientName + ' ' + (p.SalesPerson1 || '') + ' ' + (p.SalesPerson2 || '') + ' ' + (p.OtherPerson || '') + ' ' + (p.SalesPerson || '') + ' ' + (p.Notes || '') + ' ' + (p.OrderNumber || '') + ' ' + (p.LeadId || '')).toLowerCase().indexOf(q) === -1) return false;
         if (sales && p.SalesPerson1 !== sales && p.SalesPerson2 !== sales && p.SalesPerson !== sales) return false;
-        var mentor = document.getElementById('anFilterMentor') ? document.getElementById('anFilterMentor').value : '';
-        var tech = document.getElementById('anFilterTech') ? document.getElementById('anFilterTech').value : '';
-        if (mentor && p.SalesPerson2 !== mentor) return false;
-        if (tech && p.OtherPerson !== tech) return false;
         var mentor = document.getElementById('piFilterMentor') ? document.getElementById('piFilterMentor').value : '';
         var tech = document.getElementById('piFilterTech') ? document.getElementById('piFilterTech').value : '';
-        if (mentor && p.SalesPerson2 !== mentor) return false;
-        if (tech && p.OtherPerson !== tech) return false;
+        if (mentor && (p.SalesPerson2 || '') !== mentor) return false;
+        if (tech && (p.OtherPerson || '') !== tech) return false;
         if (client && p.ClientName !== client) return false;
         if (status && p.Status !== status) return false;
         if (from || to) {
@@ -2938,7 +2938,7 @@ function applyPayFilters() {
       );
 
       if (!pageRows.length) {
-        tb.innerHTML = '<tr><td colspan="10"><div class="empty"><p>No payments found</p></div></td></tr>';
+        tb.innerHTML = '<tr><td colspan="9"><div class="empty"><p>No payments found</p></div></td></tr>';
       } else {
         tb.innerHTML = pageRows.map(function (p) {
           var att = p.Attachment
@@ -3581,10 +3581,14 @@ function applyPayFilters() {
       var to = document.getElementById('anFilterTo') ? document.getElementById('anFilterTo').value : '';
       var client = document.getElementById('anFilterClient') ? document.getElementById('anFilterClient').value : '';
       var sales = document.getElementById('anFilterSales') ? document.getElementById('anFilterSales').value : '';
+      var mentor = document.getElementById('anFilterMentor') ? document.getElementById('anFilterMentor').value : '';
+      var tech = document.getElementById('anFilterTech') ? document.getElementById('anFilterTech').value : '';
       var status = document.getElementById('anFilterStatus') ? document.getElementById('anFilterStatus').value : '';
       return (DATA.pis || []).filter(function (p) {
         if (client && p.ClientName !== client) return false;
         if (sales && p.SalesPerson1 !== sales && p.SalesPerson2 !== sales && p.SalesPerson !== sales) return false;
+        if (mentor && (p.SalesPerson2 || '') !== mentor) return false;
+        if (tech && (p.OtherPerson || '') !== tech) return false;
         if (status && p.Status !== status) return false;
         if (from || to) {
           var d = String(p.Date || '');
@@ -3709,7 +3713,6 @@ function applyPayFilters() {
           '<td>' + esc(p.ClientName) + '</td>' +
           '<td>' + esc(p.SalesPerson1 || p.SalesPerson || '') + '</td>' +
           '<td>' + esc(p.SalesPerson2 || '') + '</td>' +
-          '<td>' + esc(p.OtherPerson || '') + '</td>' +
           '<td class="amt">' + fmtINR(p.PIAmount) + '</td>' +
           '<td class="amt pos">' + fmtINR(p.TotalReceived) + '</td>' +
           '<td class="amt ' + (p.Remaining > 0 ? 'neg' : '') + '">' + fmtINR(p.Remaining) + '</td>' +
