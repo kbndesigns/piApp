@@ -2221,6 +2221,7 @@
                     <th>Client</th>
                     <th>Sales 1</th>
                     <th>Mentor</th>
+                    <th>Technical Head</th>
                     <th>PI Amount</th>
                     <th>Received</th>
                     <th>Remaining</th>
@@ -2705,7 +2706,7 @@ function logout() {
 
     function populateFilterDropdowns() {
       var o = DATA.filterOptions || {};
-      var sales = (o.salesPersons || []).map(function (x) {return {value: x, label: x};});
+      var sales = Array.from(new Set((DATA.pis || []).map(function (p) { return p.SalesPerson1 || p.SalesPerson || ''; }).filter(Boolean))).sort().map(function (x) { return { value: x, label: x }; });
       var clients = (o.clients || []).map(function (x) {return {value: x, label: x};});
       var statuses = [{value: 'Paid', label: 'Paid'}, {value: 'Partial', label: 'Partial'}, {value: 'Unpaid', label: 'Unpaid'}];
       bindFilterSS('piFilterSalesInput', 'piFilterSalesDrop', 'piFilterSales', sales, applyPIFilters);
@@ -2821,7 +2822,7 @@ function logout() {
       var status = document.getElementById('piFilterStatus').value;
       filteredPIs = (DATA.pis || []).filter(function (p) {
         if (q && (p.Id + ' ' + p.PI + ' ' + p.ClientName + ' ' + (p.SalesPerson1 || '') + ' ' + (p.SalesPerson2 || '') + ' ' + (p.OtherPerson || '') + ' ' + (p.SalesPerson || '') + ' ' + (p.Notes || '') + ' ' + (p.OrderNumber || '') + ' ' + (p.LeadId || '')).toLowerCase().indexOf(q) === -1) return false;
-        if (sales && p.SalesPerson1 !== sales && p.SalesPerson2 !== sales && p.SalesPerson !== sales) return false;
+        if (sales && (p.SalesPerson1 || p.SalesPerson || '') !== sales) return false;
         var mentor = document.getElementById('piFilterMentor') ? document.getElementById('piFilterMentor').value : '';
         var tech = document.getElementById('piFilterTech') ? document.getElementById('piFilterTech').value : '';
         if (mentor && (p.SalesPerson2 || '') !== mentor) return false;
@@ -3588,7 +3589,7 @@ function applyPayFilters() {
       var status = document.getElementById('anFilterStatus') ? document.getElementById('anFilterStatus').value : '';
       return (DATA.pis || []).filter(function (p) {
         if (client && p.ClientName !== client) return false;
-        if (sales && p.SalesPerson1 !== sales && p.SalesPerson2 !== sales && p.SalesPerson !== sales) return false;
+        if (sales && (p.SalesPerson1 || p.SalesPerson || '') !== sales) return false;
         if (mentor && (p.SalesPerson2 || '') !== mentor) return false;
         if (tech && (p.OtherPerson || '') !== tech) return false;
         if (status && p.Status !== status) return false;
@@ -3715,12 +3716,13 @@ function applyPayFilters() {
           '<td>' + esc(p.ClientName) + '</td>' +
           '<td>' + esc(p.SalesPerson1 || p.SalesPerson || '') + '</td>' +
           '<td>' + esc(p.SalesPerson2 || '') + '</td>' +
+          '<td>' + esc(p.OtherPerson || '') + '</td>' +
           '<td class="amt">' + fmtINR(p.PIAmount) + '</td>' +
           '<td class="amt pos">' + fmtINR(p.TotalReceived) + '</td>' +
           '<td class="amt ' + (p.Remaining > 0 ? 'neg' : '') + '">' + fmtINR(p.Remaining) + '</td>' +
           '<td>' + statusBadge(p.Status) + '</td>' +
           '</tr>';
-      }).join('') : '<tr><td colspan="9"><div class="empty"><p>No PIs in selected date range / filters</p></div></td></tr>';
+      }).join('') : '<tr><td colspan="10"><div class="empty"><p>No PIs in selected date range / filters</p></div></td></tr>';
       attachSortableHeaders('#card-an-date table');
       renderPagination('anDatePagination', anDateRows.length, anDatePage, function (pg) {anDatePage = pg; renderAnDatePage();});
     }
