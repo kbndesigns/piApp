@@ -1991,6 +1991,7 @@
                     <th>Client</th>
                     <th>Sales 1</th>
                     <th>Mentor</th>
+                    <th>Technical Head</th>
                     <th>PI Amount</th>
                     <th>Received</th>
                     <th>Remaining</th>
@@ -2855,7 +2856,7 @@ function logout() {
     function renderPIsPage() {
       var start = (piPage - 1) * PAGE_SIZE, pageRows = filteredPIs.slice(start, start + PAGE_SIZE);
       var tb = document.getElementById('pisBody'), canEdit = USER && USER.role !== 'ReadOnly';
-      if (!pageRows.length) {tb.innerHTML = '<tr><td colspan="16"><div class="empty"><p>No PIs found</p></div></td></tr>';}
+      if (!pageRows.length) {tb.innerHTML = '<tr><td colspan="17"><div class="empty"><p>No PIs found</p></div></td></tr>';}
       else {
         tb.innerHTML = pageRows.map(function (p) {
           var acts = '<div class="actions"><button class="btn btn-ghost btn-sm" onclick="viewPI(\'' + esc(p.Id) + '\')">View</button>' +
@@ -2871,6 +2872,7 @@ function logout() {
             '<td>' + esc(p.ClientName) + '</td>' +
             '<td>' + esc(p.SalesPerson1 || p.SalesPerson || '') + '</td>' +
             '<td>' + esc(p.SalesPerson2 || '') + '</td>' +
+            '<td>' + esc(p.OtherPerson || '') + '</td>' +
             '<td class="amt">' + fmtINR(p.PIAmount) + '</td>' +
             '<td class="amt pos">' + fmtINR(p.TotalReceived) + '</td>' +
             '<td class="amt ' + (p.Remaining > 0 ? 'neg' : '') + '">' + fmtINR(p.Remaining) + '</td>' +
@@ -3844,6 +3846,7 @@ function applyPayFilters() {
       { label: 'Client', key: 'ClientName' },
       { label: 'Sales 1', key: 'SalesPerson1' },
       { label: 'Mentor', key: 'SalesPerson2' },
+      { label: 'Technical Head', key: 'OtherPerson' },
       { label: 'PI Amount', value: function (p) { return p.PIAmount; } },
       { label: 'Received', value: function (p) { return p.TotalReceived; } },
       { label: 'Remaining', value: function (p) { return p.Remaining; } },
