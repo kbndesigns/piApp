@@ -3110,7 +3110,7 @@ function applyPayFilters() {
       if (USER && String(USER.role || '').toLowerCase() === 'purchase') {
         showToast('Purchase cannot create PI', true); return;
       }
-      var nextPI = 'PI';
+      var nextPI = DATA.nextPINumber || 'KBN/PI/10100';
       var now = new Date();
       var ts = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0') + 'T' + String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
       var html = '<div class="form-row">' +
