@@ -3155,12 +3155,28 @@ function applyPayFilters() {
       };
       if (!data.ClientName || !data.PIAmount) {showToast('Client name and amount required', true); return;}
       // if (!data.OrderNumber) {showToast('Order Number is required', true); return;}
+      var norm = function (v) {return String(v || '').replace(/\s+/g, '').toUpperCase();};
+      var num = norm(data.PI);
+      if (!num || num === 'PI') {showToast('PI number likhiye', true); return;}
       window._submitting = true;
       lockModalButtons(true, 'Saving...');
-      run('createPI', [TOKEN, data], function (res) {
-        window._submitting = false;
-        if (res && res.success) {closeModal(); showToast('PI created: ' + (res.piNumber || res.id)); loadData(true);}
-        else {showToast((res && res.message) || 'Failed', true); lockModalButtons(false);}
+      // Save se pehle fresh data se duplicate check
+      run('getInitialData', [TOKEN], function (fresh) {
+        if (!fresh || !fresh.success) {
+          window._submitting = false;
+          showToast('Duplicate check nahi ho paaya, dobara try karein', true);
+          lockModalButtons(false); return;
+        }
+        if ((fresh.pis || []).some(function (p) {return norm(p.PI) === num;})) {
+          window._submitting = false;
+          showToast('Ye PI number pehle se save hai: ' + data.PI, true);
+          lockModalButtons(false); return;
+        }
+        run('createPI', [TOKEN, data], function (res) {
+          window._submitting = false;
+          if (res && res.success) {closeModal(); showToast('PI created: ' + (res.piNumber || res.id)); loadData(true);}
+          else {showToast((res && res.message) || 'Failed', true); lockModalButtons(false);}
+        });
       });
     }
 
